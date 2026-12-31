@@ -11,3 +11,6 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--edge);b
 @media(max-width:375px){.person{font-size:18px}.person em,.person span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .hero{background-color:var(--bg)}@media(min-width:851px){.art{width:min(51vw,81svh);right:3%}}.light img{filter:invert(1) grayscale(1) sepia(1) brightness(1.05) contrast(1.5)}
+
+.lines{display:inline-flex;border:1px solid var(--edge);border-radius:34px;padding:4px;margin-top:12px;max-width:100%}.lines button{border-radius:30px;padding:10px 24px}.lines [aria-pressed=true]{background:var(--gold);color:var(--bg)}#rows.paternal .row:nth-child(4){display:flex;gap:4%}#rows.paternal .row:nth-child(4) button{width:22%}
+@media(max-width:850px){.lines button{font-size:14px;padding:10px 12px}#rows.paternal .row:nth-child(4) button,#rows .row:not(:first-child):not(:nth-child(4)) .person{width:43%}.person span{max-width:100%}}
