@@ -53,7 +53,7 @@ mih:'Родители Виктора',ad:'Родители Татьяны',va:'�
 ter:'Отец Михаила',aga:'Мать Михаила',dm:'Родители Александры',
 tar:'Родители Терентия',dud:'Отец Агафьи',dan:'Мать Анастасии Сергеевны',
 mha:'Родители Тарасия',and:'Родители Михаила Андреевича',sem:'Родители Андрея',ig:'Родители Семёна',
-gor:'Родители Ивана Гордеевича',mtv:'Сыновья Степана',ivn:'Отец Гордея',stn:'Отец Матвея, Максима и Абрама',mik:'Отец Ивана и Степана'
+gor:'Родители Ивана Гордеевича',mtv:'Сыновья Степана',ivn:'Отец Гордея',stn:'Отец Матвея, Максима и Абрама',mik:'Предполагаемый отец Ивана и Степана'
 };
 const knownMothers=new Set([...researchMotherIds,'dan','ta','ad','va','aga','lid','as','tp','matr','luk','pra','sp','dar','na']);
 const groupFor={},paths=[];
@@ -71,7 +71,7 @@ function statusFor(k){
  const par=people[k][4];
  if(!par.length)return '<span class="stop">Родители неизвестны</span>';
  const mom=knownMothers.has(par[0]);
- const label=par.length===2?'Оба родителя':mom?'Мать':'Отец';
+ const label=par.length===2?'Оба родителя':par[0]==='mik'?'Предполагаемый отец':mom?'Мать':'Отец';
  return '<button class="trace" data-trace="'+k+'" aria-label="Показать родителей · '+full(k)+'">'+label+'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v7M4 17v-5q0-3 3-3h6q3 0 3 3v5"/></svg></button>'+(par.length===1?'<span class="missing">'+(mom?'Отец неизвестен':'Мать неизвестна')+'</span>':'');
 }
 function card(k){return '<div class="member" id="m'+k+'">'+node(k)+statusFor(k)+'</div>'}
@@ -134,7 +134,7 @@ function draw(){
  z=r.width/2;d='M'+x+' '+y+' C'+x+' '+(m-5)+' '+z+' '+(m-22)+' '+z+' '+m;
  if(from==='ali')for(let k of ['sl','na']){let u=box('#g'+k).x;d+=' M'+z+' '+m+' C'+z+' '+(m+22)+' '+u+' '+(m+5)+' '+u+' '+t}
  }
- let g=el('g',{'data-side':side}),bg=el('path',{d,opacity:.23}),p=el('path',{d,class:'lit'}),hit=el('path',{d,stroke:'transparent','stroke-width':24,class:'hit'});
+ let g=el('g',{'data-side':side,...(to==='mik'?{'data-hypothesis':'true'}:{})}),bg=el('path',{d,opacity:.23}),p=el('path',{d,class:'lit'}),hit=el('path',{d,stroke:'transparent','stroke-width':24,class:'hit'});
  const star=el('circle',{r:3.3,fill:'currentColor',stroke:'none',class:'comet',opacity:0});
  g.append(bg,p,star,hit);svg.append(g);
  hit.onclick=()=>trace(from);
@@ -191,7 +191,7 @@ for(const [k,a] of Object.entries(pos)){
  for(const parent of people[k][4]){
  const b=pos[parent];if(!b)continue;
  const y=a.y+46,t=b.y-46;
- path('M'+a.x+' '+y+' C'+a.x+' '+(y+32)+' '+b.x+' '+(t-32)+' '+b.x+' '+t,'data-child="'+k+'" data-parent="'+parent+'"');
+ path('M'+a.x+' '+y+' C'+a.x+' '+(y+32)+' '+b.x+' '+(t-32)+' '+b.x+' '+t,'data-child="'+k+'" data-parent="'+parent+'"'+(parent==='mik'?' stroke-dasharray="7 6" data-hypothesis="true"':''));
  }
 }
 for(const k of ['va','ant','vla','ana']){
