@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), ids=Object.keys(people), full=k=>people[k].slice(0,2).join(' ').trim(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-$('#stat').textContent='6 поколений   ·   '+ids.length+' человек   ·   '+Object.keys(branches).length+' фамилий';
+$('#stat').textContent='13 поколений   ·   '+ids.length+' человек   ·   '+Object.keys(branches).length+' фамилий';
 for(let n=0;n<65;n++) $('#dust').insertAdjacentHTML('beforeend','<b style="left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:2px;height:2px;animation-delay:-'+Math.random()*10+'s"></b>');
 const toggle=()=>document.body.classList.toggle('light');
 try{if(localStorage.light==='true')toggle()}catch{}
@@ -18,12 +18,12 @@ let title=t=>'<h2 id="heading">'+t+'</h2>';
 if(kind==='search'){
 content.innerHTML=title('Поиск по семье')+'<input id="query" type="search" placeholder="Имя или фамилия" aria-label="Имя или фамилия"><div id="results"></div>';
 const norm=s=>s.toLowerCase().replaceAll('ё','е');
-$('#query').oninput=e=>{let terms=norm(e.target.value).trim().split(/\s+/);stack.at(-1)[1]=e.target.value;$('#results').innerHTML=list(ids.filter(id=>terms.every(t=>norm(full(id)+' '+(id==='lid'?'Лунёва':id==='val'?'Ракова':id==='aga'?'Дудина':id==='va'?'Ясаулова':id==='as'?'Долотова':id==='na'?'Емельянова':'')).includes(t))))||'<p>Совпадений нет</p>'};$('#query').value=k;$('#query').dispatchEvent(new Event('input'));
+$('#query').oninput=e=>{let terms=norm(e.target.value).trim().split(/\s+/);stack.at(-1)[1]=e.target.value;$('#results').innerHTML=list(ids.filter(id=>terms.every(t=>norm(full(id)+' '+(id==='mik'?'Никита':id==='mha'?'Михаил':id==='ivn'?'Микитин':id==='lid'?'Лунёва':id==='val'?'Ракова':id==='aga'?'Дудина':id==='va'?'Ясаулова':id==='as'?'Долотова':id==='na'?'Емельянова':'')).includes(t))))||'<p>Совпадений нет</p>'};$('#query').value=k;$('#query').dispatchEvent(new Event('input'));
 }else if(kind==='b'){content.innerHTML=title(k)+list(branches[k])+(k==='Раковы'?'<p>Версия о предках в Зауралье приведена отдельно под списком ветвей.</p>':'')}
 else{
 let [n,s,d,bio,parents]=people[k],children=ids.filter(id=>people[id][4].includes(k)),siblings=kin.find(g=>g.includes(k))?.filter(a=>a!==k)||[];
 let block=(label,arr)=>arr.length?'<small>'+label+'</small>'+list(arr):'';
-content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+block('Братья и сёстры',siblings)+block('Супруги',({mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
+content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+sourceNote(k)+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+block('Братья и сёстры',siblings)+block('Супруги',({...partners,mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
 }
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(kind==='search')$('#query').focus();else $('#closeBtn').focus({preventScroll:true})
 }
@@ -37,17 +37,26 @@ const levels=[
  [['vik'],['ta'],['av']],
  [['mih','lid'],['ad','fi'],['va','vs']],
  [['ter','aga'],['dm','as']],
- [['dan']]
+ [['tar','tp'],['dud'],['dan']],
+ [['mha','matr']],
+ [['and','luk']],
+ [['sem','pra']],
+ [['ig','sp']],
+ [['gor','dar'],['mtv','maxim','abram']],
+ [['ivn'],['stn']],
+ [['mik']]
 ];
 const paths=[
  ['art','sl','all'],['ali','sl','all'],['mil','sl','all'],
  ['sl','vik','r'],['na','ta','e'],['na','av','e'],
  ['vik','mih','r'],['ta','ad','e'],['av','va','e'],
- ['mih','ter','r'],['ad','dm','e'],['as','dan','e']
+ ['mih','ter','r'],['ad','dm','e'],['as','dan','e'],
+ ['ter','tar','r'],['aga','dud','r'],['tar','mha','r'],['mha','and','r'],['and','sem','r'],['sem','ig','r'],['ig','gor','r'],['gor','ivn','r'],['abram','stn','r'],['ivn','mik','r'],['stn','mik','r']
 ];
-const node=k=>{let [n,s,d]=people[k];return '<button class="relative" id="p'+k+'" data-k="'+k+'" aria-label="'+full(k)+'"><strong>'+n.split(' ')[0]+'</strong>'+(s?'<em>'+s+'</em>':'')+(d?'<span>'+d.replace(' · ','<br>')+'</span>':'')+'</button>'};
-$('#rows').innerHTML=levels.map((level,i)=>'<div class="tier t'+i+'">'+level.map((pair,j)=>'<div id="g'+pair[0]+'" data-side="'+(!i?'all':i===5||j?'e':'r')+'" class="unit">'+pair.map(node).join('')+'</div>').join('')+'</div>').join('');
+const node=k=>{let [n,s,d]=people[k];return '<button class="relative" id="p'+k+'" data-k="'+k+'" aria-label="'+full(k)+'"><strong>'+(['ivn','stn','gor','dar','mtv'].includes(k)?n:n.split(' ')[0])+'</strong>'+(s?'<em>'+s+'</em>':'')+(d?'<span>'+d.replace(' · ','<br>')+'</span>':'')+'<span class="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>'+(stories[k]?'История':'О человеке')+'</span></button>'};
+$('#rows').innerHTML=levels.map((level,i)=>'<div class="tier t'+i+(i>5?' heritage':'')+'">'+level.map((pair,j)=>'<div id="g'+pair[0]+'" data-side="'+(!i?'all':i>5?'r':i===5?(j===2?'e':'r'):j?'e':'r')+'" class="unit">'+pair.map(node).join('')+'</div>').join('')+'</div>').join('');
 $('.t1').after($('.lines'));
+$('.jump').onclick=()=>focusLine('r');
 let wires=[],active='all';
 const controls=[...document.querySelectorAll('[data-line]')];
 function focusLine(key){
@@ -75,12 +84,12 @@ function draw(){
  const el=(name,attrs)=>{let o=document.createElementNS(svg.namespaceURI,name);for(let k in attrs)o.setAttribute(k,attrs[k]);return o};
  paths.forEach(([from,to,side])=>{
  let a=box('#p'+from),b=box('#g'+to);
- if(from==='mih'||from==='ad'||from==='as'){
- let g=box(from==='as'?'#gdm':'#g'+from);
+ if(['mih','ad','as','ter','aga','tar','gor','abram'].includes(from)){
+ let g=box(from==='as'?'#gdm':from==='aga'?'#gter':from==='abram'?'#gmtv':'#g'+from);
  a.y=g.y;if(g.w<1.6*a.w)a.x=g.x;
  }
  let x=a.x,z=b.x,y=a.y,t=b.t,m=(y+t)/2;
- let d='M'+x+' '+y+' C'+x+' '+(m+8)+' '+z+' '+(m-8)+' '+z+' '+t;
+ if((from==='ter'||from==='aga')&&box('#gter').w<1.6*a.w)x+=a.w*(from==='ter'?-.22:.22);let d='M'+x+' '+y+' C'+x+' '+(m+8)+' '+z+' '+(m-8)+' '+z+' '+t;
  if(side==='all'){
  z=r.width/2;d='M'+x+' '+y+' C'+x+' '+(m-5)+' '+z+' '+(m-22)+' '+z+' '+m;
  if(from==='ali')for(let k of ['sl','na']){let u=box('#g'+k).x;d+=' M'+z+' '+m+' C'+z+' '+(m+22)+' '+u+' '+(m+5)+' '+u+' '+t}
