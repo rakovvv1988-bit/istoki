@@ -23,7 +23,7 @@ $('#query').oninput=e=>{let terms=norm(e.target.value).trim().split(/\s+/);stack
 else{
 let [n,s,d,bio,parents]=people[k],children=ids.filter(id=>people[id][4].includes(k)),siblings=kin.find(g=>g.includes(k))?.filter(a=>a!==k)||[];
 let block=(label,arr)=>arr.length?'<small>'+label+'</small>'+list(arr):'';
-content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+sourceNote(k)+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+block('Братья и сёстры',siblings)+block('Супруги',({...partners,mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
+content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+sourceNote(k)+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+(parents.length===2?'':'<p class="unknown">'+(!parents.length?'Сведения о родителях пока не найдены.':knownMothers.has(parents[0])?'Сведения об отце пока не найдены.':'Сведения о матери пока не найдены.')+'</p>')+block('Братья и сёстры',siblings)+block('Супруги',({...partners,mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
 }
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(kind==='search')$('#query').focus();else $('#closeBtn').focus({preventScroll:true})
 }
@@ -36,7 +36,7 @@ const levels=[
  [['sl'],['na']],
  [['vik'],['ta'],['av']],
  [['mih','lid'],['ad','fi'],['va','vs']],
- [['ter','aga'],['dm','as']],
+ [['ter'],['aga'],['dm','as']],
  [['tar','tp'],['dud'],['dan']],
  [['mha','matr']],
  [['and','luk']],
@@ -46,21 +46,58 @@ const levels=[
  [['ivn'],['stn']],
  [['mik']]
 ];
-const paths=[
- ['art','sl','all'],['ali','sl','all'],['mil','sl','all'],
- ['sl','vik','r'],['na','ta','e'],['na','av','e'],
- ['vik','mih','r'],['ta','ad','e'],['av','va','e'],
- ['mih','ter','r'],['ad','dm','e'],['as','dan','e'],
- ['ter','tar','r'],['aga','dud','r'],['tar','mha','r'],['mha','and','r'],['and','sem','r'],['sem','ig','r'],['ig','gor','r'],['gor','ivn','r'],['abram','stn','r'],['ivn','mik','r'],['stn','mik','r']
-];
 const node=k=>{let [n,s,d]=people[k];return '<button class="relative" id="p'+k+'" data-k="'+k+'" aria-label="'+full(k)+'"><strong>'+(['ivn','stn','gor','dar','mtv'].includes(k)?n:n.split(' ')[0])+'</strong>'+(s?'<em>'+s+'</em>':'')+(d?'<span>'+d.replace(' · ','<br>')+'</span>':'')+'<span class="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>'+(stories[k]?'История':'О человеке')+'</span></button>'};
-$('#rows').innerHTML=levels.map((level,i)=>'<div class="tier t'+i+(i>5?' heritage':'')+'">'+level.map((pair,j)=>'<div id="g'+pair[0]+'" data-side="'+(!i?'all':i>5?'r':i===5?(j===2?'e':'r'):j?'e':'r')+'" class="unit">'+pair.map(node).join('')+'</div>').join('')+'</div>').join('');
+const captions={
+sl:'Родители детей',na:'Родители детей',vik:'Отец Вячеслава',ta:'Мать Анастасии',av:'Отец Анастасии',
+mih:'Родители Виктора',ad:'Родители Татьяны',va:'Родители Александра',
+ter:'Отец Михаила',aga:'Мать Михаила',dm:'Родители Александры',
+tar:'Родители Терентия',dud:'Отец Агафьи',dan:'Мать Анастасии Сергеевны',
+mha:'Родители Тарасия',and:'Родители Михаила Андреевича',sem:'Родители Андрея',ig:'Родители Семёна',
+gor:'Родители Ивана Гордеевича',mtv:'Сыновья Степана',ivn:'Отец Гордея',stn:'Отец Матвея, Максима и Абрама',mik:'Отец Ивана и Степана'
+};
+const knownMothers=new Set(['dan','ta','ad','va','aga','lid','as','tp','matr','luk','pra','sp','dar','na']);
+const groupFor={},paths=[];
+levels.forEach(level=>level.forEach(group=>group.forEach(k=>groupFor[k]=group[0])));
+const sideOf=k=>['art','ali','mil'].includes(k)?'all':['na','ta','av','ad','va','dm','dan'].includes(groupFor[k])?'e':'r';
+for(const from of Object.keys(groupFor)){
+ const targets=[...new Set(people[from][4].map(p=>groupFor[p]))];
+ for(const to of targets){
+ if(!to)throw Error('Missing parent group for '+from);
+ if(sideOf(from)==='all'&&to==='na')continue;
+ paths.push([from,to,sideOf(from)]);
+ }
+}
+function statusFor(k){
+ const par=people[k][4];
+ if(!par.length)return '<span class="stop">Родители неизвестны</span>';
+ const mom=knownMothers.has(par[0]);
+ const label=par.length===2?'Оба родителя':mom?'Мать':'Отец';
+ return '<button class="trace" data-trace="'+k+'" aria-label="Показать родителей · '+full(k)+'">'+label+'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v7M4 17v-5q0-3 3-3h6q3 0 3 3v5"/></svg></button>'+(par.length===1?'<span class="missing">'+(mom?'Отец неизвестен':'Мать неизвестна')+'</span>':'');
+}
+function card(k){return '<div class="member" id="m'+k+'">'+node(k)+statusFor(k)+'</div>'}
+function unit(pair){
+ const k=pair[0];
+ return '<div class="house" id="g'+k+'" data-side="'+sideOf(k)+'">'+(captions[k]?'<div class="whose">'+captions[k]+'</div>':'')+'<div class="members">'+pair.map(card).join('')+'</div></div>'
+}
+$('#rows').innerHTML=levels.map((level,i)=>'<div class="tier t'+i+'">'+level.map(unit).join('')+'</div>').join('');
+function trace(k){
+ const selected=people[k][4];
+ if(!selected.length)return;
+ focusLine('all');
+ board.querySelectorAll('.traced').forEach(n=>n.classList.remove('traced'));
+ $('#m'+k).classList.add('traced');
+ selected.forEach(id=>$('#m'+id).classList.add('traced'));
+ wires.forEach(w=>w.p.parentNode.classList.toggle('traced',w.from===k));
+ const target=$('#g'+groupFor[selected[0]]);
+ target.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
+}
+board.addEventListener('click',event=>{const btn=event.target.closest('[data-trace]');if(btn)trace(btn.dataset.trace)});
 $('.t1').after($('.lines'));
 $('.jump').onclick=()=>focusLine('r');
 let wires=[],active='all';
 const controls=[...document.querySelectorAll('[data-line]')];
 function focusLine(key){
- active=key;board.dataset.focus=key;
+ board.querySelectorAll('.traced').forEach(el=>el.classList.remove('traced'));active=key;board.dataset.focus=key;
  controls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.line===key)));
 }
 controls.forEach(b=>b.onclick=()=>{
@@ -83,13 +120,16 @@ function draw(){
  svg.replaceChildren();wires=[];
  const el=(name,attrs)=>{let o=document.createElementNS(svg.namespaceURI,name);for(let k in attrs)o.setAttribute(k,attrs[k]);return o};
  paths.forEach(([from,to,side])=>{
- let a=box('#p'+from),b=box('#g'+to);
- if(['mih','ad','as','ter','aga','tar','gor','abram'].includes(from)){
- let g=box(from==='as'?'#gdm':from==='aga'?'#gter':from==='abram'?'#gmtv':'#g'+from);
- a.y=g.y;if(g.w<1.6*a.w)a.x=g.x;
- }
+ let a=box('#m'+from),b=box('#g'+to);
  let x=a.x,z=b.x,y=a.y,t=b.t,m=(y+t)/2;
- if((from==='ter'||from==='aga')&&box('#gter').w<1.6*a.w)x+=a.w*(from==='ter'?-.22:.22);let d='M'+x+' '+y+' C'+x+' '+(m+8)+' '+z+' '+(m-8)+' '+z+' '+t;
+ if(['mtv','maxim'].includes(from)){
+ x=a.x+a.w/2;y=(a.t+a.y)/2;
+ }
+ let d='M'+x+' '+y+' C'+x+' '+(m+8)+' '+z+' '+(m-8)+' '+z+' '+t;
+ if(['mtv','maxim'].includes(from)){
+ const end=box('#mabram').y+18,edge=x+7;
+ d='M'+x+' '+y+' Q'+edge+' '+y+' '+edge+' '+(y+10)+' V'+end+' Q'+edge+' '+(end+15)+' '+(edge-14)+' '+(end+15)+' H'+(z+15)+' Q'+z+' '+(end+15)+' '+z+' '+t;
+ }
  if(side==='all'){
  z=r.width/2;d='M'+x+' '+y+' C'+x+' '+(m-5)+' '+z+' '+(m-22)+' '+z+' '+m;
  if(from==='ali')for(let k of ['sl','na']){let u=box('#g'+k).x;d+=' M'+z+' '+m+' C'+z+' '+(m+22)+' '+u+' '+(m+5)+' '+u+' '+t}
@@ -97,8 +137,8 @@ function draw(){
  let g=el('g',{'data-side':side}),bg=el('path',{d,opacity:.23}),p=el('path',{d,class:'lit'}),hit=el('path',{d,stroke:'transparent','stroke-width':24,class:'hit'});
  const star=el('circle',{r:3.3,fill:'currentColor',stroke:'none',class:'comet',opacity:0});
  g.append(bg,p,star,hit);svg.append(g);
- if(side!=='all')hit.onclick=()=>{focusLine(side);$('#g'+to).scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})};
- let len=p.getTotalLength();p.style.strokeDasharray=len;wires.push({p,y,t,len,star});
+ hit.onclick=()=>trace(from);
+ let len=p.getTotalLength();p.style.strokeDasharray=len;wires.push({p,y,t,len,star,from});
  });
  render()
 }
