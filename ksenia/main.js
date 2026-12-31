@@ -347,6 +347,6 @@ viewer.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.stopPropaga
 // Research dossier, separate from the original ancestral layout.
 const evidenceLinks=keys=>keys.map(k=>{const s=researchSources[k];return `<a class="research-source" href="${s.url}" target="_blank" rel="noreferrer"><span>${s.type}</span>${s.label}</a>`}).join('');
 $('#research-count').textContent=addedResearch.length+' новых карточек · '+ids.length+' человек в копии';
-$('#research-people').innerHTML=addedResearch.map(k=>`<button class="research-person" data-k="${k}"><strong>${full(k)}</strong><span>${people[k][2]||'Даты уточняются'}</span><small>${k.startsWith('tre_')?'Семейная схема':k==='zak'?'Схема и ревизский кадр':'Семейная родословная'}</small></button>`).join('');
+$('#research-people').innerHTML=addedResearch.map(k=>`<button class="research-person" data-k="${k}"><strong>${full(k)}</strong><span>${people[k][2]||'Даты уточняются'}</span><small>${archivalPrimaryIds.has(k)?'Архивный снимок':k.startsWith('tre_')?'Семейная схема':'Семейная родословная'}</small></button>`).join('');
 $('#research-leads').innerHTML=researchHypotheses.map(([t,d,ks])=>`<article class="research-card"><small>Требует сверки</small><h3>${t}</h3><p>${d}</p>${evidenceLinks(ks)}</article>`).join('');
 $('#research-sources').innerHTML=Object.values(researchSources).map(s=>`<article class="research-card"><small>${s.type}</small><h3><a href="${s.url}" target="_blank" rel="noreferrer">${s.label}</a></h3><p>${s.detail}</p></article>`).join('');
