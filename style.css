@@ -146,3 +146,32 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--edge);b
 .overview .pin span,.overview .pin em{display:none}
 .overview .pin strong{font:500 27px Arial;letter-spacing:-.05em;max-width:100%;overflow:hidden}
 .overview #edges{stroke-width:6px}
+
+#stories img,#content .chapter img,#viewer img{filter:none;display:block}
+#stories .folio{display:grid;grid-template-columns:42% 1fr;width:min(890px,94%);margin:38px auto 0;border:1px solid var(--edge);border-radius:16px;overflow:hidden;text-align:left;background:var(--surface);align-items:center;color:var(--ink)}
+.folio img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.folio:hover img{transform:scale(1.035)}
+.folio>span{display:grid;padding:9%;gap:20px}
+.folio b,.chapter h3{font:normal clamp(32px,4vw,51px)/1.04 CG}
+.folio em,.chapter h3{color:var(--gold)}
+.folio em{font:italic 24px CG}
+.folio small{letter-spacing:.13em}
+.chapter h3{font-size:32px;margin:28px 0 16px}
+.duo,.trio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 10px}
+.trio{grid-template-columns:repeat(3,1fr)}
+.chapter .plate{width:100%;position:relative;display:block;border-radius:7px;overflow:hidden;cursor:zoom-in;background:#161410}
+.plate img{width:100%;height:auto}
+.duo img,.trio img{aspect-ratio:2/3;object-fit:cover}
+.plate span{position:absolute;bottom:4px;right:4px;background:#000b;color:white;border-radius:50%;width:26px;height:26px}
+#viewer{width:min(96vw,790px);padding:10px;text-align:center;max-height:96dvh}
+#viewer::backdrop{background:#000e}
+#viewer img{width:100%;max-height:67dvh;object-fit:contain}
+#viewer form{text-align:right}
+#viewer p{margin:8px auto;font-size:14px}
+#viewer div{display:flex;align-items:center;justify-content:center;gap:25px}
+#viewer button{width:46px;height:44px;font:26px Arial;color:var(--gold)}
+.relative[data-k=ter]:before,.pin[data-k=ter]:before{content:'';display:block;width:40px;height:40px;background:center 40%/cover url(terenty.webp);border-radius:50%;border:1px solid var(--gold)}
+.pin[data-k=ter]:before{position:absolute;left:-15px;top:-16px;width:34px;height:34px}
+@media(max-width:680px){#stories .folio{grid-template-columns:1fr}.folio img{height:65vw;object-position:center 35%}.folio>span{gap:12px;padding:7%}}
+@media(min-width:851px){nav{gap:24px;white-space:nowrap}}
+#panel .bar{z-index:5}

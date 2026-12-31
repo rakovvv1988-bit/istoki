@@ -23,7 +23,7 @@ $('#query').oninput=e=>{let terms=norm(e.target.value).trim().split(/\s+/);stack
 else{
 let [n,s,d,bio,parents]=people[k],children=ids.filter(id=>people[id][4].includes(k)),siblings=kin.find(g=>g.includes(k))?.filter(a=>a!==k)||[];
 let block=(label,arr)=>arr.length?'<small>'+label+'</small>'+list(arr):'';
-content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+sourceNote(k)+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+(parents.length===2?'':'<p class="unknown">'+(!parents.length?'Сведения о родителях пока не найдены.':knownMothers.has(parents[0])?'Сведения об отце пока не найдены.':'Сведения о матери пока не найдены.')+'</p>')+block('Братья и сёстры',siblings)+block('Супруги',({...partners,mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
+content.innerHTML=title(n+(s?'<br><i>'+s+'</i>':''))+(d?'<i>'+d+'</i>':'')+'<p>'+bio+'</p>'+(k==='ter'?chapter:'')+sourceNote(k)+(k==='av'?'<a href="https://gb3.mznso.ru/services/" target="_blank" rel="noreferrer">Городская больница № 3</a>':'')+block('Родители',parents)+(parents.length===2?'':'<p class="unknown">'+(!parents.length?'Сведения о родителях пока не найдены.':knownMothers.has(parents[0])?'Сведения об отце пока не найдены.':'Сведения о матери пока не найдены.')+'</p>')+block('Братья и сёстры',siblings)+block('Супруги',({...partners,mih:['lid'],lid:['mih'],ter:['aga'],aga:['ter'],sl:['na'],na:['sl'],dm:['as'],as:['dm'],va:['vs'],vs:['va']})[k]||[])+block('Дети',children);
 }
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(kind==='search')$('#query').focus();else $('#closeBtn').focus({preventScroll:true})
 }
@@ -296,3 +296,40 @@ document.addEventListener('keydown',e=>{
 if(location.hash==='#atlas')enter();window.addEventListener('hashchange',()=>{if(location.hash==='#atlas')enter()});
 view.addEventListener('focusin',e=>{if(e.target.matches('.pin:focus-visible')){const p=pos[e.target.dataset.k];z=Math.max(.86,z);x=view.clientWidth/2-p.x*z;y=view.clientHeight/2-p.y*z;paint()}})
 })();
+
+const frames=[
+ ['terenty','Портрет прадеда из рассказа Ксении', '00:25'],
+ ['studio','Фотография в полный рост', '00:27'],
+ ['name','Фамилия, имя, отчество и возраст', '00:31'],
+ ['verdict','Фрагмент приговора', '00:32'],
+ ['manuscript','Рукописные страницы', '00:19'],
+ ['register','Ревизская сказка. Мужской пол', '00:21'],
+ ['revision','Ревизская сказка. Разворот', '00:23']
+];
+const plate=i=>'<button class="plate" data-photo="'+i+'" aria-label="Увеличить — '+frames[i][1]+'"><img alt="'+frames[i][1]+'" src="'+frames[i][0]+'.webp"><span>⤢</span></button>';
+const chapter=`<article class="chapter"><div class="duo">${plate(0)}${plate(1)}</div>
+<aside>Два снимка из рассказа Ксении Черновой. Нажмите на любой кадр, чтобы рассмотреть его.</aside>
+<h3>Что помнила Валентина</h3>
+<p>Когда Терентий умер, его дочери Валентине был всего год. Спустя много лет её внучка Ксения стала собирать историю семьи. По её словам, бабушка почти ничего не помнила об отце.</p>
+<h3>Строка в деле</h3>${plate(2)}
+<p>«Ракова Терентия Тарасовича… 24 л.» — так начинается один из фрагментов, которые показала Ксения.</p>
+${plate(3)}
+<p>В тексте Терентия обвиняют в участии в вооружённом восстании. Среди обвинений упоминается хранение оружия. В конце строки читается «РАССТРЕЛЯТЬ».</p>
+<p>По рассказу Ксении, смертный приговор позднее заменили заключением в концлагере. Решения о замене наказания в этих кадрах нет. Когда и где Терентий отбывал наказание, пока неизвестно.</p>
+<h3>В поисках предков</h3>
+<p>В поисках более ранних поколений Ксения дошла до XVII века. В ролике она показывает рукописные страницы и ревизские сказки — списки жителей по дворам. По этим кадрам трудно уверенно прочесть все имена.</p>
+<div class="trio">${plate(4)}${plate(5)}${plate(6)}</div>
+<aside>Источник — видеорассказ Ксении Черновой (@chernova.kss), 00:19–00:37. На кадрах сохранились титры ролика. Дата приговора и архивный шифр требуют уточнения.</aside></article>`;
+const viewer=$('#viewer');let current=0;
+function showFrame(i){
+ current=(i+frames.length)%frames.length;
+ const [src,caption,time]=frames[current],img=viewer.querySelector('img');
+ img.src=src+'.webp';img.alt=caption;
+ viewer.querySelector('p').textContent=caption+' · '+time;
+ viewer.querySelector('span').textContent=(current+1)+' / '+frames.length;
+ if(!viewer.open)viewer.showModal();
+}
+content.addEventListener('click',e=>{let b=e.target.closest('[data-photo]');if(b)showFrame(+b.dataset.photo)});
+$('#prevPhoto').onclick=()=>showFrame(current-1);
+$('#nextPhoto').onclick=()=>showFrame(current+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.stopPropagation();showFrame(current+(e.key==='ArrowRight'?1:-1))}};
